@@ -1,17 +1,11 @@
-"""Local Goodtime-compatible SQLite store (schema v9) + exports.
-
-Profile rules mirror the Android app (verified against a real backup):
-  * the DEFAULT label's own columns ARE the default timer profile (there is no separate "default profile" setting)
-  * a label with useDefaultTimeProfile=1 uses the default label's profile; otherwise its own
-  * a label/profile whose timerProfileName points at an existing preset takes the PRESET's values, else its columns
-  * editing any value makes a profile "Custom" (timerProfileName NULL); picking a preset sets name + values
-"""
+"""Local Goodtime-compatible SQLite store."""
 
 import csv, io, json, os, re, sqlite3, tempfile, time
 from pathlib import Path
 from core import goodtime_sync as gs
 
 HOME = Path(os.environ.get("GOODTIME_HOME", Path.home() / ".goodtime-desktop"))
+LOCATION_FILE = HOME / "storage.json"
 DEFAULT_LABEL = "PRODUCTIVITY_DEFAULT_LABEL"
 OTHERS_LABEL = "PRODUCTIVITY_OTHERS_LABEL"
 DEFAULT_COLOR, BREAK_COLOR, NAME_MAX, MAX_ORDER = 24, 23, 32, 2**63 - 1
@@ -77,6 +71,17 @@ class StoreError(ValueError):
     pass
 
 
+def _storage_home():
+    if LOCATION_FILE.exists():
+        try:
+            root = Path(json.loads(LOCATION_FILE.read_text())["path"]).expanduser()
+            if root.is_absolute():
+                return root
+        except (KeyError, OSError, ValueError, TypeError):
+            pass
+    return HOME
+
+
 def _profile(row, name=None):
     return {
         "name": name,
@@ -101,8 +106,10 @@ def clean_profile(p):
 
 class Store:
     def __init__(self, db=None, cfg=None, out=None):
-        self.db = Path(db or HOME / "goodtime.db")
-        self.cfg = Path(cfg or HOME / "config.json")
+        root = _storage_home() if db is None and cfg is None else None
+        self.location_file = LOCATION_FILE if root else None
+        self.db = Path(db or (root or HOME) / "goodtime.db")
+        self.cfg = Path(cfg or (root or HOME) / "config.json")
         self.out = Path(out or Path.home() / "Desktop")
         self.db.parent.mkdir(parents=True, exist_ok=True)
         if not self.db.exists():
@@ -118,6 +125,41 @@ class Store:
     def save_config(self, **kw):
         self.config.update(kw)
         self.cfg.write_text(json.dumps(self.config))
+
+    def native_notifications_enabled(self):
+        return self.config.get("native_notifications") is True
+
+    def set_native_notifications(self, enabled):
+        if not isinstance(enabled, bool):
+            raise StoreError("enabled must be true or false")
+        self.save_config(native_notifications=enabled)
+
+    def storage_path(self):
+        return str(self.db.parent)
+
+    def relocate_storage(self, path):
+        if not self.location_file:
+            raise StoreError("Storage location is unavailable in this app instance")
+        if not isinstance(path, str) or not path.strip():
+            raise StoreError("Choose a storage folder")
+        root = Path(path.strip()).expanduser().resolve()
+        if root == self.db.parent.resolve():
+            return self.storage_path()
+        db, cfg = root / "goodtime.db", root / "config.json"
+        if db.exists() or cfg.exists():
+            raise StoreError("That folder already contains Bettertime data")
+        root.mkdir(parents=True, exist_ok=True)
+        try:
+            db.write_bytes(self.export_db())
+            cfg.write_text(json.dumps(self.config))
+            self.location_file.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.location_file.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"path": str(root)}))
+            tmp.replace(self.location_file)
+        except OSError as e:
+            raise StoreError(f"Could not use that folder: {e}")
+        self.db, self.cfg = db, cfg
+        return self.storage_path()
 
     # ---- timer profiles -----------------------------------------------
     def _own_profile(self, c, row):

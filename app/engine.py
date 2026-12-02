@@ -1,8 +1,4 @@
-"""Timer state machine mirroring Goodtime's TimerManager rules.
-
-Gestures: tap=start/pause/resume, up=+1 min, left/right=skip (saves session, starts next), down=stop (saves session).
-Sessions under 1 minute are not saved; duration = whole minutes (+10 s wiggle), focus excludes paused time.
-"""
+"""Goodtime-compatible timer state machine."""
 
 import threading, time
 
@@ -13,14 +9,14 @@ MIN = 60_000
 
 
 class Engine:
-    def __init__(self, store, clock=lambda: int(time.time() * 1000)):
+    def __init__(self, store, clock=lambda: int(time.time() * 1000), on_finish=None):
         self.store, self.now, self.lock = store, clock, threading.RLock()
+        self.on_finish = on_finish
         self.streak = 0
-        self.budget = 0  # count-up break budget (ms)
-        self.finished_seq = 0  # increments when a countdown ends naturally (UI beeps)
+        self.budget = 0
+        self.finished_seq = 0
         self._idle(FOCUS)
 
-    # --- helpers -------------------------------------------------------
     def _idle(self, type_):
         self.type, self.state = type_, RESET
         self.start = self.end = self.paused_at = None
@@ -69,7 +65,6 @@ class Engine:
         with self.lock:
             self._tick(self.now())
 
-    # --- queries -------------------------------------------------------
     def snapshot(self):
         with self.lock:
             now = self.now()
@@ -88,9 +83,7 @@ class Engine:
                 ref = self.paused_at if self.state == PAUSED else now
                 ms = 0 if self.end is None or ref is None else max(0, self.end - ref)
             budget = self._live_budget(now, p)
-            can_skip = p["isBreakEnabled"] and not (
-                self.type == FOCUS and not p["isCountdown"] and budget < MIN
-            )
+            can_skip = self._can_skip(p, budget)
             return {
                 "state": self.state,
                 "type": self.type,
@@ -113,7 +106,6 @@ class Engine:
                 "budgetMs": int(budget) if not p["isCountdown"] else 0,
             }
 
-    # --- transitions ---------------------------------------------------
     def _tick(self, now):
         if (
             self.state != RESET
@@ -122,7 +114,7 @@ class Engine:
         ):
             self._save(now)
             self._idle(FOCUS)
-            return  # profile type changed: stop, as the app does
+            return
         if (
             self.state == RUNNING
             and self.end is not None
@@ -163,7 +155,8 @@ class Engine:
         with self.lock:
             now = self.now()
             self._tick(now)
-            if not self.snapshot()["canSkip"]:
+            p = self.profile
+            if not self._can_skip(p, self._live_budget(now, p)):
                 return
             self._save(now)
             self._advance(now)
@@ -178,7 +171,6 @@ class Engine:
             self._return_unused_budget(now)
             self._idle(FOCUS)
 
-    # --- internals -----------------------------------------------------
     def _begin(self, type_, now):
         name = self.store.active_label_name()
         p = self.store.profile_for(name)
@@ -193,9 +185,7 @@ class Engine:
         self.began_countdown = bool(p["isCountdown"])
         if type_ == FOCUS and not p["isCountdown"]:
             self.end = None
-        elif (
-            type_ != FOCUS and not p["isCountdown"]
-        ):  # count-up profile: break length = earned budget
+        elif type_ != FOCUS and not p["isCountdown"]:
             self.end, self.budget = now + int(self.budget), 0
         else:
             self.end = now + self._planned(type_, p)
@@ -242,29 +232,31 @@ class Engine:
             return LONG
         return BREAK
 
+    def _can_skip(self, p, budget):
+        return p["isBreakEnabled"] and not (
+            self.type == FOCUS and not p["isCountdown"] and budget < MIN
+        )
+
+    def _queue_next(self, p):
+        if self.type == FOCUS and p["isCountdown"] and p["isLongBreakEnabled"]:
+            self.streak += 1
+        nxt = self._next_type(p)
+        if nxt == LONG:
+            self.streak = 0
+        self._idle(nxt)
+
     def _advance(self, now):
         p = self.profile
-        was_focus = self.type == FOCUS
         self._accrue_budget(now, p)
         self._return_unused_budget(now)
-        if was_focus and p["isCountdown"] and p["isLongBreakEnabled"]:
-            self.streak += 1
-        nxt = self._next_type(p)
-        if nxt == LONG:
-            self.streak = 0
-        label = self.session_label
-        self._idle(nxt)
-        self.session_label = label
-        self._begin(nxt, now)
+        self._queue_next(p)
+        self._begin(self.type, now)
 
     def _finish(self, end):
-        """Countdown reached zero: save, queue the next phase (user taps to start it)."""
+        finished = self.type
         p = self.profile
         self._save(end)
-        if self.type == FOCUS and p["isLongBreakEnabled"]:
-            self.streak += 1
-        nxt = self._next_type(p)
-        if nxt == LONG:
-            self.streak = 0
-        self._idle(nxt)
+        self._queue_next(p)
         self.finished_seq += 1
+        if self.on_finish:
+            self.on_finish(finished)

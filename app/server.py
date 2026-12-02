@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from lucide import lucide_icon
 from .engine import Engine
+from .notifications import notify
 from .store import Store, StoreError, PALETTE, DEFAULT_LABEL, LIMITS
 
 STATIC = Path(__file__).parent / "static"
@@ -38,7 +39,7 @@ class AppServer(ThreadingHTTPServer):
 
 def make_server(store=None, engine=None, port=0):
     store = store or Store()
-    engine = engine or Engine(store)
+    engine = engine or Engine(store, on_finish=lambda kind: _notify(store, kind))
     token = secrets.token_urlsafe(16)
 
     class H(BaseHTTPRequestHandler):
@@ -143,6 +144,13 @@ def make_server(store=None, engine=None, port=0):
                     )
                 if p == "/api/sync":
                     return self._json({"folder": store.config.get("sync_folder", "")})
+                if p == "/api/settings":
+                    return self._json(
+                        {
+                            "nativeNotifications": store.native_notifications_enabled(),
+                            "storage": store.storage_path(),
+                        }
+                    )
                 return self._json({"error": "not found"}, 404)
             if p.startswith("/api/save/"):
                 return self._json({"path": store.save_export(p.rsplit("/", 1)[1])})
@@ -196,6 +204,15 @@ def make_server(store=None, engine=None, port=0):
             if p == "/api/sync/folder":
                 store.save_config(sync_folder=arg()["folder"].strip())
                 return self._json({})
+            if p == "/api/settings/notifications":
+                store.set_native_notifications(arg()["enabled"])
+                return self._json(
+                    {"nativeNotifications": store.native_notifications_enabled()}
+                )
+            if p == "/api/settings/storage":
+                if engine.state != "reset":
+                    raise StoreError("Stop the timer before changing storage")
+                return self._json({"storage": store.relocate_storage(arg()["path"])})
             if p == "/api/sync":
                 return self._json(store.sync())
             return self._json({"error": "not found"}, 404)
@@ -203,6 +220,11 @@ def make_server(store=None, engine=None, port=0):
     srv = AppServer(("127.0.0.1", port), H)
     srv.token, srv.store, srv.engine = token, store, engine
     return srv
+
+
+def _notify(store, kind):
+    if store.native_notifications_enabled():
+        notify("Bettertime", "Focus session finished" if kind == "focus" else "Break finished")
 
 
 def serve_in_thread(srv):

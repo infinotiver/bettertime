@@ -2,14 +2,15 @@
 Bettertime Desktop launcher.
 """
 
+import argparse
 import os, shutil, subprocess, webbrowser
 
 from app.server import make_server, serve_in_thread
-from app.store import HOME
+from app.store import HOME, Store
 
 
 def open_window(url):
-    try:  # 1) native window if pywebview is installed
+    try:
         import webview
 
         webview.create_window(
@@ -31,8 +32,8 @@ def open_window(url):
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     ):
         path = shutil.which(exe) or (exe if os.path.exists(exe) else None)
-        if path:  # 2) chromeless app window
-            # own profile dir, else Chrome hands off to a running instance and returns at once (killing the server)
+        if path:
+            # a separate profile keeps the server alive.
             subprocess.call(
                 [
                     path,
@@ -47,11 +48,19 @@ def open_window(url):
 
 
 if __name__ == "__main__":
-    srv = make_server(port=int(os.environ.get("GOODTIME_PORT", 0)))
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--native-notifications", action="store_true", help="enable OS notifications"
+    )
+    args = parser.parse_args()
+    store = Store()
+    if args.native_notifications:
+        store.set_native_notifications(True)
+    srv = make_server(store, port=int(os.environ.get("GOODTIME_PORT", 0)))
     serve_in_thread(srv)
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     print("Bettertime running at", url)
-    if not open_window(url):  # 3) default browser; Ctrl+C to quit
+    if not open_window(url):
         webbrowser.open(url)
         try:
             input("Press Enter to quit\n")
