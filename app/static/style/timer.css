@@ -1,0 +1,197 @@
+#main {
+    padding: 0;
+    overflow: hidden
+}
+
+#stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer
+}
+
+#timer {
+    font-size: min(26vw, 120px);
+    font-weight: 200;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em
+}
+
+#timer i {
+    font-style: normal;
+    opacity: .5;
+    padding: 0 .04em
+}
+
+body[data-state=paused] #timer {
+    opacity: .45
+}
+
+body[data-state=reset] #timer {
+    color: var(--mut)
+}
+
+.chips {
+    display: flex;
+    gap: 8px;
+    height: 30px;
+    margin-top: 6px
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    background: var(--tonal);
+    color: var(--mut);
+    font-size: 14px
+}
+
+.chip svg {
+    width: 18px;
+    height: 18px
+}
+
+.chip.on {
+    background: var(--primary);
+    color: #fff
+}
+
+#hint {
+    height: 24px;
+    margin-top: 8px;
+    color: var(--mut)
+}
+
+footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    z-index: 3
+}
+
+#btn-menu {
+    color: var(--mut);
+    order: 0
+}
+
+.pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: var(--tonal);
+    max-width: 60%
+}
+
+.pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.pill svg {
+    width: 20px;
+    height: 20px
+}
+
+.today {
+    color: var(--mut)
+}
+
+.today {
+    order: 1
+}
+
+#btn-label {
+    order: 2
+}
+
+.today b {
+    color: var(--fg);
+    font-weight: 500
+}
+
+.tag {
+    width: 22px;
+    height: 22px;
+    color: var(--c);
+    flex: none
+}
+
+.tag.dot {
+    width: 18px;
+    height: 18px
+}
+
+#dial {
+    position: fixed;
+    width: 0;
+    height: 0;
+    z-index: 5;
+    pointer-events: none
+}
+
+#dial>svg {
+    position: absolute;
+    left: -110px;
+    top: -110px;
+    width: 220px;
+    height: 220px
+}
+
+.seg {
+    fill: rgba(40, 40, 44, .92);
+    stroke: var(--bg);
+    stroke-width: 2
+}
+
+.seg.sel {
+    fill: var(--primary)
+}
+
+.seg.off {
+    opacity: .35
+}
+
+.ico {
+    stroke: #fff;
+    stroke-width: 2.4
+}
+
+.ico.off {
+    opacity: .3
+}
+
+#dial-tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    background: var(--card);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .1s
+}
+
+#dial-tip.show {
+    opacity: 1
+}

@@ -1,0 +1,16 @@
+.crow {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+    margin: 8px 0 16px
+}
+
+.sw {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid transparent
+}
+
+.sw.sel {
+    border-color: #fff
+}
