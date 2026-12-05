@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 
 def notify(title, message):
@@ -22,11 +23,15 @@ def notify(title, message):
 def _windows(title, message):
     title = _ps_string(title)
     message = _ps_string(message)
+    icon_path = _ps_string(
+        Path(__file__).resolve().parent.parent / "assets" / "bettertime.ico"
+    )
     command = (
         "Add-Type -AssemblyName System.Windows.Forms;"
         "Add-Type -AssemblyName System.Drawing;"
         "$notice=New-Object System.Windows.Forms.NotifyIcon;"
-        "$notice.Icon=[System.Drawing.SystemIcons]::Information;"
+        f"if(Test-Path {icon_path}){{$notice.Icon=[System.Drawing.Icon]::new({icon_path})}}"
+        "else{$notice.Icon=[System.Drawing.SystemIcons]::Information};"
         f"$notice.BalloonTipTitle={title};"
         f"$notice.BalloonTipText={message};"
         "$notice.Visible=$true;"

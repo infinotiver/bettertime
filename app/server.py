@@ -10,6 +10,7 @@ from .notifications import notify
 from .store import Store, StoreError, PALETTE, DEFAULT_LABEL, LIMITS
 
 STATIC = Path(__file__).parent / "static"
+APP_ICON = Path(__file__).parent.parent / "assets" / "bettertime.png"
 ICON_NAMES = (
     "menu",
     "chevron-left",
@@ -74,10 +75,16 @@ def make_server(store=None, engine=None, port=0):
                 return
             u = urlparse(self.path)
             if not u.path.startswith("/api/"):
-                name = "index.html" if u.path in ("/", "") else u.path.lstrip("/")
-                f = (STATIC / name).resolve()
-                if STATIC.resolve() not in f.parents or not f.is_file():
+                if u.path == "/favicon.png":
+                    f = APP_ICON
+                else:
+                    name = "index.html" if u.path in ("/", "") else u.path.lstrip("/")
+                    f = (STATIC / name).resolve()
+                    if STATIC.resolve() not in f.parents:
+                        return self._send(404, b"not found", "text/plain")
+                if not f.is_file():
                     return self._send(404, b"not found", "text/plain")
+                name = f.name
                 data = f.read_bytes()
                 if name == "index.html":
                     icon_data = json.dumps(ICONS).replace("<", "\\u003c").encode()
@@ -224,7 +231,10 @@ def make_server(store=None, engine=None, port=0):
 
 def _notify(store, kind):
     if store.native_notifications_enabled():
-        notify("Bettertime", "Focus session finished" if kind == "focus" else "Break finished")
+        notify(
+            "Bettertime",
+            "Focus session finished" if kind == "focus" else "Break finished",
+        )
 
 
 def serve_in_thread(srv):

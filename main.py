@@ -3,7 +3,8 @@ Bettertime Desktop launcher.
 """
 
 import argparse
-import os, shutil, subprocess, webbrowser
+import os, shutil, subprocess, sys, webbrowser
+from pathlib import Path
 
 from app.server import make_server, serve_in_thread
 from app.store import HOME, Store
@@ -16,7 +17,12 @@ def open_window(url):
         webview.create_window(
             "Bettertime", url, width=420, height=760, background_color="#000000"
         )
-        webview.start()
+        icon = (
+            Path(__file__).resolve().parent
+            / "assets"
+            / ("bettertime.ico" if sys.platform == "win32" else "bettertime.png")
+        )
+        webview.start(icon=str(icon) if icon.is_file() else None)
         return True
     except ImportError:
         pass

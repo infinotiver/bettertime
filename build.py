@@ -42,6 +42,13 @@ def main():
 
     schema = ROOT / "core" / "schema_v9.json"
     data_args.extend(("--add-data", f"{schema}{os.pathsep}core"))
+    app_icon = ROOT / "assets" / "bettertime.png"
+    data_args.extend(("--add-data", f"{app_icon}{os.pathsep}assets"))
+    icon_args = []
+    if sys.platform == "win32":
+        windows_icon = ROOT / "assets" / "bettertime.ico"
+        data_args.extend(("--add-data", f"{windows_icon}{os.pathsep}assets"))
+        icon_args = ["--icon", str(windows_icon)]
     command = [
         sys.executable,
         "-m",
@@ -51,6 +58,7 @@ def main():
         "--onefile",
         "--name",
         "Bettertime",
+        *icon_args,
         "--distpath",
         str(ROOT / "dist"),
         "--workpath",
