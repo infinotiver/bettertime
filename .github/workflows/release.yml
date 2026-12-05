@@ -1,0 +1,89 @@
+name: Release builds
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            platform: windows-x64
+            binary: Bettertime.exe
+            archive: Bettertime-windows-x64.zip
+          - runner: ubuntu-latest
+            platform: linux-x64
+            binary: Bettertime
+            archive: Bettertime-linux-x64.zip
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-build.txt
+
+      - name: Install dependencies
+        run: >-
+          python -m pip install -r requirements.txt -r requirements-build.txt
+          pytest
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Build executable
+        run: python build.py
+
+      - name: Package release archive
+        env:
+          BINARY_NAME: ${{ matrix.binary }}
+          ARCHIVE_NAME: ${{ matrix.archive }}
+        run: >-
+          python -c "import os, zipfile; from pathlib import Path;
+          binary = Path('dist') / os.environ['BINARY_NAME'];
+          assert binary.is_file(), f'Missing build output: {binary}';
+          archive = Path('dist') / os.environ['ARCHIVE_NAME'];
+          z = zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED);
+          z.write(binary, binary.name);
+          z.write('THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md');
+          z.close()"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/${{ matrix.archive }}
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Attach downloads to release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download platform archives
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Upload archives to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" release-assets/*.zip --clobber
