@@ -38,7 +38,7 @@ body[data-state=reset] #timer {
 
 .chips {
     display: flex;
-    gap: 8px;
+    gap: var(--space-3);
     height: 30px;
     margin-top: 6px
 }
@@ -49,8 +49,8 @@ body[data-state=reset] #timer {
     justify-content: center;
     min-width: 32px;
     height: 28px;
-    padding: 0 10px;
-    border-radius: 14px;
+    padding: 0 var(--space-4);
+    border-radius: var(--space-6);
     background: var(--tonal);
     color: var(--mut);
     font-size: 14px
@@ -63,12 +63,12 @@ body[data-state=reset] #timer {
 
 .chip.on {
     background: var(--primary);
-    color: #fff
+    color: var(--on-primary)
 }
 
 #hint {
     height: 24px;
-    margin-top: 8px;
+    margin-top: var(--space-3);
     color: var(--mut)
 }
 
@@ -80,7 +80,7 @@ footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 18px;
+    padding: var(--space-5) 18px;
     z-index: 3
 }
 
@@ -92,9 +92,9 @@ footer {
 .pill {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 20px;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-xl);
     background: var(--tonal);
     max-width: 60%
 }
@@ -111,15 +111,10 @@ footer {
 }
 
 .today {
-    color: var(--mut)
-}
-
-.today {
-    order: 1
-}
-
-#btn-label {
-    order: 2
+    color: var(--mut);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%)
 }
 
 .today b {
@@ -170,7 +165,7 @@ footer {
 }
 
 .ico {
-    stroke: #fff;
+    stroke: var(--on-primary);
     stroke-width: 2.4
 }
 
@@ -184,7 +179,7 @@ footer {
     top: 0;
     transform: translate(-50%, -50%);
     background: var(--card);
-    padding: 4px 10px;
+    padding: var(--space-1) var(--space-4);
     border-radius: 8px;
     font-size: 13px;
     white-space: nowrap;

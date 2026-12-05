@@ -37,7 +37,7 @@ export function initTimer(context, go) {
     const isDefault = s.label.name === context.default, button = $('#btn-label');
     button.innerHTML = isDefault ? icon('tag')
       : `${tagSvg(color(s.label.color), 'tag dot')}<span>${esc(s.label.name)}</span>`;
-    if (lastSeq !== null && s.finishedSeq !== lastSeq) { beep(); toast(s.type === 'focus' ? 'Break finished' : 'Focus session finished'); }
+    if (lastSeq !== null && s.finishedSeq !== lastSeq) { beep(); toast(s.finishedType === 'focus' ? 'Focus session finished' : 'Break finished'); }
     lastSeq = s.finishedSeq;
   }
   async function poll() {

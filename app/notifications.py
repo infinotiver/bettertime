@@ -20,19 +20,19 @@ def notify(title, message):
 
 
 def _windows(title, message):
-    # powershell is present on supported Windows installs.
-    xml = (
-        '<toast><visual><binding template="ToastGeneric"><text>'
-        f"{_xml(title)}</text><text>{_xml(message)}</text>"
-        "</binding></visual></toast>"
-    )
-    xml = xml.replace("'", "''")
+    title = _ps_string(title)
+    message = _ps_string(message)
     command = (
-        "$xml=New-Object Windows.Data.Xml.Dom.XmlDocument;"
-        f"$xml.LoadXml('{xml}');"
-        "$toast=[Windows.UI.Notifications.ToastNotification]::new($xml);"
-        "[Windows.UI.Notifications.ToastNotificationManager]::"
-        "CreateToastNotifier('Bettertime').Show($toast)"
+        "Add-Type -AssemblyName System.Windows.Forms;"
+        "Add-Type -AssemblyName System.Drawing;"
+        "$notice=New-Object System.Windows.Forms.NotifyIcon;"
+        "$notice.Icon=[System.Drawing.SystemIcons]::Information;"
+        f"$notice.BalloonTipTitle={title};"
+        f"$notice.BalloonTipText={message};"
+        "$notice.Visible=$true;"
+        "$notice.ShowBalloonTip(5000);"
+        "Start-Sleep -Seconds 6;"
+        "$notice.Dispose()"
     )
     _run(["powershell", "-NoProfile", "-Command", command])
 
@@ -50,5 +50,5 @@ def _apple_script(title, message):
     return f"display notification {json.dumps(message)} with title {json.dumps(title)}"
 
 
-def _xml(value):
-    return str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+def _ps_string(value):
+    return "'" + str(value).replace("'", "''") + "'"

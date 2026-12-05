@@ -15,6 +15,7 @@ class Engine:
         self.streak = 0
         self.budget = 0
         self.finished_seq = 0
+        self.finished_type = None
         self._idle(FOCUS)
 
     def _idle(self, type_):
@@ -103,6 +104,7 @@ class Engine:
                 },
                 "today": self.store.sessions_today(now / 1000),
                 "finishedSeq": self.finished_seq,
+                "finishedType": self.finished_type,
                 "budgetMs": int(budget) if not p["isCountdown"] else 0,
             }
 
@@ -257,6 +259,7 @@ class Engine:
         p = self.profile
         self._save(end)
         self._queue_next(p)
+        self.finished_type = finished
         self.finished_seq += 1
         if self.on_finish:
             self.on_finish(finished)
