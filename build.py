@@ -46,7 +46,7 @@ def main():
     data_args.extend(("--add-data", f"{app_icon}{os.pathsep}assets"))
     icon_args = []
     if sys.platform == "win32":
-        windows_icon = ROOT / "assets" / "bettertime.dial-icon"
+        windows_icon = ROOT / "assets" / "bettertime.ico"
         data_args.extend(("--add-data", f"{windows_icon}{os.pathsep}assets"))
         icon_args = ["--icon", str(windows_icon)]
     command = [
