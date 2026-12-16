@@ -64,17 +64,17 @@ export function initTimer(context, go) {
     return region === 'top' ? state.canAddMinute : region === 'bottom' ? true : state.canSkip;
   }
   Object.entries(REGIONS).forEach(([region, angles]) => {
-    $(`.seg[data-r=${region}]`).setAttribute('d', sector(angles));
+    $(`.dial-segment[data-r=${region}]`).setAttribute('d', sector(angles));
     const [x, y] = pt(70, (angles[0] + angles[1]) / 2);
-    $('#ico-' + region).setAttribute('transform', `translate(${x} ${y})`);
-    $('#ico-' + region).innerHTML = icon(ICONS[region]).replace('<svg ', '<svg x="-12" y="-12" ');
+    $('#dial-icon-' + region).setAttribute('transform', `translate(${x} ${y})`);
+    $('#dial-icon-' + region).innerHTML = icon(ICONS[region]).replace('<svg ', '<svg x="-12" y="-12" ');
   });
   function regionOf(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'bottom' : 'top'); }
   function paintDial(selected) {
     Object.keys(REGIONS).forEach(region => {
       const on = enabled(region);
-      $(`.seg[data-r=${region}]`).setAttribute('class', 'seg' + (region === selected && on ? ' sel' : '') + (on ? '' : ' off'));
-      $('#ico-' + region).setAttribute('class', 'ico' + (region === selected && on ? ' sel' : '') + (on ? '' : ' off'));
+      $(`.dial-segment[data-r=${region}]`).setAttribute('class', 'dial-segment' + (region === selected && on ? ' sel' : '') + (on ? '' : ' off'));
+      $('#dial-icon-' + region).setAttribute('class', 'dial-icon' + (region === selected && on ? ' sel' : '') + (on ? '' : ' off'));
     });
     const tip = $('#dial-tip');
     if (selected && enabled(selected)) {
@@ -119,7 +119,7 @@ export function initTimer(context, go) {
     const data = await call('labels'); context.palette = data.palette;
     const rows = [{ name: context.default, colorIndex: 24, title: 'default' }, ...data.labels.map(label => ({ ...label, title: label.name }))];
     const card = openDialog(`<h3>Select active label</h3>${rows.map(row => `<div class="opt${row.name === data.active ? ' sel' : ''}" data-n="${esc(row.name)}">${tagSvg(color(row.colorIndex))}<span>${esc(row.title)}</span></div>`).join('')}
-      <div class="acts"><button class="btn" id="manage">Edit labels</button></div>`);
+            <div class="actions"><button class="btn" id="manage">Edit labels</button></div>`, $('#btn-label'));
     card.onclick = guard(async e => {
       if (e.target.id === 'manage') return go('labels');
       const option = e.target.closest('.opt'); if (!option) return;

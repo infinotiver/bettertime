@@ -31,14 +31,14 @@
     </footer>
     <div id="dial" hidden>
       <svg viewBox="-110 -110 220 220">
-        <path class="seg" data-r="top" />
-        <path class="seg" data-r="right" />
-        <path class="seg" data-r="bottom" />
-        <path class="seg" data-r="left" />
-        <g id="ico-top" class="ico"></g>
-        <g id="ico-right" class="ico"></g>
-        <g id="ico-bottom" class="ico"></g>
-        <g id="ico-left" class="ico"></g>
+        <path class="dial-segment" data-r="top" />
+        <path class="dial-segment" data-r="right" />
+        <path class="dial-segment" data-r="bottom" />
+        <path class="dial-segment" data-r="left" />
+        <g id="dial-icon-top" class="dial-icon"></g>
+        <g id="dial-icon-right" class="dial-icon"></g>
+        <g id="dial-icon-bottom" class="dial-icon"></g>
+        <g id="dial-icon-left" class="dial-icon"></g>
       </svg>
       <div id="dial-tip"></div>
     </div>
@@ -73,7 +73,7 @@
       <h2>Label</h2>
     </header>
     <input id="edit-name" placeholder="Label name" maxlength="32" autocomplete="off" spellcheck="false">
-    <div id="edit-err" class="err"></div>
+    <div id="edit-error" class="error"></div>
     <div id="edit-body"></div>
   </section>
 
@@ -82,22 +82,22 @@
       <h2>Backup &amp; export</h2>
     </header>
     <h4>Save to Desktop</h4>
-    <div class="btns row"><button class="btn tonal" data-export="db">Goodtime .db</button><button class="btn tonal"
+    <div class="button-row row"><button class="btn tonal" data-export="db">Goodtime .db</button><button class="btn tonal"
         data-export="csv">CSV</button><button class="btn tonal" data-export="json">JSON</button></div>
     <h4>Import</h4>
-    <div class="btns row"><button id="btn-import" class="btn tonal">Import backup (.db)</button></div>
+    <div class="button-row row"><button id="btn-import" class="btn tonal">Import backup (.db)</button></div>
     <input id="file" type="file" hidden>
     <h4>Sync folder</h4>
     <p class="muted">Shared folder (Syncthing, Drive…) holding Goodtime-*.db backups.</p>
     <input id="sync-folder" placeholder="~/Sync/goodtime" autocomplete="off" spellcheck="false">
-    <div class="btns row"><button id="btn-save-folder" class="btn">Save folder</button><button id="btn-sync"
+    <div class="button-row row"><button id="btn-save-folder" class="btn">Save folder</button><button id="btn-sync"
         class="btn fill">Sync now</button></div>
     <h4>Data storage</h4>
     <p class="muted">Changing this copies your data. The old folder is kept.</p>
     <input id="storage-folder" placeholder="C:\\Goodtime" autocomplete="off" spellcheck="false">
-    <div class="btns row"><button id="btn-save-storage" class="btn">Change location</button></div>
+    <div class="button-row row"><button id="btn-save-storage" class="btn">Change location</button></div>
     <h4>Notifications</h4>
-    <div class="frow"><span class="grow">Native notifications</span><button id="native-notifications" class="switch"
+    <div class="field-row"><span class="grow">Native notifications</span><button id="native-notifications" class="switch"
         role="switch" aria-checked="false"></button></div>
   </section>
 

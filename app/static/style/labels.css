@@ -1,16 +1,28 @@
-.crow {
+/* Label name input in the header */
+#edit-name {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 40px;
+    padding: 0 var(--space-4);
+}
+
+/* Color picker: 6 columns of small circles, left aligned */
+.swatch-grid {
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 44px));
+    justify-content: start;
     gap: var(--space-4);
-    margin: var(--space-3) 0 var(--space-7)
+    margin: var(--space-4) 0 var(--space-6);
 }
 
-.sw {
+.swatch {
     aspect-ratio: 1;
+    border: 0;
     border-radius: var(--radius-round);
-    border: 3px solid transparent
 }
 
-.sw.sel {
-    border-color: var(--on-primary)
+.swatch.sel {
+    outline: 2px solid var(--on-primary);
+    outline-offset: 3px;
 }

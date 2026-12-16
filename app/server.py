@@ -10,7 +10,7 @@ from .notifications import notify
 from .store import Store, StoreError, PALETTE, DEFAULT_LABEL, LIMITS
 
 STATIC = Path(__file__).parent / "static"
-APP_ICON = Path(__file__).parent.parent / "assets" / "bettertime.png"
+APP_ICON = Path(__file__).parent.parent / "assets" / "bettertime_r.png"
 ICON_NAMES = (
     "menu",
     "chevron-left",

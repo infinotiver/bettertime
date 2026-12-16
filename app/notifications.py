@@ -24,7 +24,7 @@ def _windows(title, message):
     title = _ps_string(title)
     message = _ps_string(message)
     icon_path = _ps_string(
-        Path(__file__).resolve().parent.parent / "assets" / "bettertime.ico"
+        Path(__file__).resolve().parent.parent / "assets" / "bettertime.dial-icon"
     )
     command = (
         "Add-Type -AssemblyName System.Windows.Forms;"

@@ -1,17 +1,25 @@
+
+<img src="assets/bettertime_r.png" alt="Bettertime icon" width="128">
+
 # Bettertime Desktop
 
-<p align="center"><img src="assets/bettertime.png" alt="Bettertime icon" width="128"></p>
 
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Platforms](https://img.shields.io/badge/Build-Windows%20%7C%20Linux-555)](#build)
+[![Release](https://img.shields.io/github/v/release/infinotiver/bettertime)](https://github.com/infinotiver/bettertime/releases)
+[![License](https://img.shields.io/github/license/infinotiver/bettertime)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/infinotiver/bettertime?style=flat)](https://github.com/infinotiver/bettertime/stargazers)
+[![Issues](https://img.shields.io/github/issues/infinotiver/bettertime)](https://github.com/infinotiver/bettertime/issues)
+[![Last commit](https://img.shields.io/github/last-commit/infinotiver/bettertime)](https://github.com/infinotiver/bettertime/commits)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
 A lightweight unofficial desktop client for [Goodtime](https://goodtime.tools/) that can import, export, and sync Goodtime Android backups.
 
-<details>
-	<summary>Table of contents</summary>
+## Table of contents
 
 - [Features](#features)
-- [Installation and Running](#installation-and-running)
+- [Screenshots](#screenshots)
+- [Installation and running](#installation-and-running)
 - [Backups and data](#backups-and-data)
   - [Export](#export)
   - [Import backup](#import-backup)
@@ -20,8 +28,8 @@ A lightweight unofficial desktop client for [Goodtime](https://goodtime.tools/) 
 - [Tests](#tests)
 - [Build](#build)
 - [Contributing](#contributing)
+- [License](#license)
 - [Acknowledgments](#acknowledgments)
-</details>
 
 ## Features
 
@@ -30,11 +38,16 @@ A lightweight unofficial desktop client for [Goodtime](https://goodtime.tools/) 
 - Goodtime database, CSV, and JSON exports
 - Import and merge Goodtime `.db` backups
 - Manual two-way merge with a shared folder, such as a Syncthing or cloud-drive folder
-- (optional) Native operating-system notifications
+- (Optional) Native operating-system notifications
 
-## Installation and Running
+## Screenshots
 
-Install Python 3 and then install the application dependency:
+<!-- ![Screenshot](assets/screenshot.png) -->
+yet to add
+
+## Installation and running
+
+Install Python 3, then install the application dependency:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -49,7 +62,7 @@ To enable native notifications at launch:
 python main.py --native-notifications
 ```
 
-Notifications can also be toggled in **Backup & export > Notifications**. The timer’s in-app completion sound is separate.
+Notifications can also be toggled in **Backup & export > Notifications**. The timer's in-app completion sound is separate.
 
 ## Backups and data
 
@@ -69,8 +82,12 @@ Sync merges additions; deletions do not propagate. Keep independent backups befo
 
 ### Data storage
 
-By default, the local database and settings are stored in `~/.goodtime-desktop` (the current user’s home folder). **Backup & export > Data storage** copies the database and settings to a new folder; the old folder is left in place. This setting is different from the sync folder.
+By default, the local database and settings are stored in `~/.goodtime-desktop` (the current user's home folder). **Backup & export > Data storage** copies the database and settings to a new folder. 
+> [!note]
+> This setting is different from the sync folder.
 
+> [!note]
+> Changing the data storage folder doesn't copy the files to the new destination.
 ## Tests
 
 Run the test suite with:
@@ -82,7 +99,7 @@ python -m pytest
 
 ## Build
 
-For a local build, install the packaging dependency and run the build script on Windows or Linux. PyInstaller does not cross-compile, so build on the operating system you want to target.
+For a local build, install the packaging dependency and run the build script on Windows or Linux. PyInstaller does not support cross-compile.
 
 ```powershell
 python -m pip install -r requirements.txt -r requirements-build.txt
@@ -93,11 +110,15 @@ The executable is written to `dist/`. Third-party dependency notices are include
 
 ### GitHub Releases
 
-Publishing a GitHub Release in [infinotiver/bettertime](https://github.com/infinotiver/bettertime/releases) automatically runs tests and builds native Windows x64 and Linux x64 downloads on GitHub-hosted runners. The workflow attaches `Bettertime-windows-x64.zip` and `Bettertime-linux-x64.zip` to the release. Each archive contains the executable and third-party notices. This workflow runs on release publication only; it does not run on regular pushes or change local build outputs. The workflow file must be present on the repository's default branch for GitHub to trigger it.
+Check [releases](https://github.com/infinotiver/bettertime/releases) for a zip containing Windows `.exe` and Linux files with necessary details.
 
 ## Contributing
 
-Bug reports, documentation improvements, and code contributions are welcome. Before submitting a change, run the test suite and describe any manual testing performed.
+Bug reports, documentation improvements, and code contributions are welcome.
+
+## License
+
+See [LICENSE](LICENSE).
 
 ## Acknowledgments
 

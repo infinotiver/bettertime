@@ -11,10 +11,10 @@ export function initLabels(context, go) {
     $('#label-empty').hidden = data.labels.length > 0 || archived.labels.length > 0;
     $('#btn-archived').hidden = !archived.labels.length;
     $('#archived-count').textContent = archived.labels.length;
-    list.innerHTML = data.labels.map(label => `<li class="lrow" data-n="${esc(label.name)}"><span class="grip">${GRIP}</span>${tagSvg(color(label.colorIndex))}
-      <span class="lname">${esc(label.name)}</span><button class="icon more" aria-label="More about ${esc(label.name)}">${MORE}</button></li>`).join('');
+    list.innerHTML = data.labels.map(label => `<li class="list-row" data-n="${esc(label.name)}"><span class="grip">${GRIP}</span>${tagSvg(color(label.colorIndex))}
+      <span class="list-name">${esc(label.name)}</span><button class="icon more" aria-label="More about ${esc(label.name)}">${MORE}</button></li>`).join('');
     let dragEl = null;
-    $$('.lrow', list).forEach(row => {
+    $$('.list-row', list).forEach(row => {
       const grip = $('.grip', row);
       grip.onmousedown = () => row.draggable = true;
       row.ondragstart = event => { dragEl = row; row.classList.add('drag'); event.dataTransfer.effectAllowed = 'move'; };
@@ -23,7 +23,7 @@ export function initLabels(context, go) {
       row.ondrop = guard(async event => {
         event.preventDefault(); if (!dragEl || dragEl === row) return;
         list.insertBefore(dragEl, row);
-        await post('labels/reorder', { names: $$('.lrow', list).map(item => item.dataset.n) });
+        await post('labels/reorder', { names: $$('.list-row', list).map(item => item.dataset.n) });
       });
       row.onclick = event => { if (!event.target.closest('.grip,.more')) openLabelEdit(row.dataset.n); };
       $('.more', row).onclick = event => { event.stopPropagation(); labelMenu(event.currentTarget, row.dataset.n); };
@@ -49,10 +49,10 @@ export function initLabels(context, go) {
     const data = await call('labels/archived'); context.palette = (await call('labels')).palette;
     if (!data.labels.length) return go('labels');
     const list = $('#archived-list');
-    list.innerHTML = data.labels.map(label => `<li class="lrow" data-n="${esc(label.name)}">${tagSvg(color(label.colorIndex))}<span class="lname">${esc(label.name)}</span>
+    list.innerHTML = data.labels.map(label => `<li class="list-row" data-n="${esc(label.name)}">${tagSvg(color(label.colorIndex))}<span class="list-name">${esc(label.name)}</span>
       <button class="icon more" aria-label="More">${MORE}</button></li>`).join('');
     $$('.more', list).forEach(button => button.onclick = () => {
-      const name = button.closest('.lrow').dataset.n;
+      const name = button.closest('.list-row').dataset.n;
       popMenu(button, [['un', 'Unarchive'], ['delete', 'Delete']]).onclick = guard(async event => {
         if (event.target.dataset.a === 'un') { await post('labels/unarchive', { name }); loadArchived(); }
         if (event.target.dataset.a === 'delete') deleteLabel(name, loadArchived);
@@ -76,13 +76,16 @@ export function initLabels(context, go) {
     if (!edit) return;
     const tmp = edit.tmp, input = $('#edit-name'), body = $('#edit-body');
     input.value = tmp.name;
-    body.innerHTML = `<div class="crow">${context.palette.slice(0, 24).map((value, i) => `<button class="sw${i === tmp.color ? ' sel' : ''}" data-i="${i}" style="background:${value}" aria-label="Color ${i + 1}"></button>`).join('')}</div>
-      <div class="frow" id="follow"><button class="tonal-ic" id="to-default" aria-label="default" title="Go to the default timer profile">${NAV}</button><span class="vsep"></span>
+        input.value = tmp.name;
+    const header = $('#label-edit header');
+  if (input.parentElement !== header) $('h2', header).replaceWith(input);
+    body.innerHTML = `<div class="swatch-grid">${context.palette.slice(0, 24).map((value, i) => `<button class="swatch${i === tmp.color ? ' sel' : ''}" data-i="${i}" style="background:${value}" aria-label="Color ${i + 1}"></button>`).join('')}</div>
+      <div class="field-row" id="follow"><button class="icon-tile" id="to-default" aria-label="default" title="Go to the default timer profile">${NAV}</button><span class="divider-vertical"></span>
         <span class="grow">Follow default time profile</span><button class="switch${tmp.useDefault ? ' on' : ''}" role="switch" aria-checked="${tmp.useDefault}"></button></div>
-      <div id="lpf" ${tmp.useDefault ? 'hidden' : ''}></div><div class="btns" id="edit-btns"></div>`;
+      <div id="lpf" ${tmp.useDefault ? 'hidden' : ''}></div><div class="button-row" id="edit-button-row"></div>`;
     profileForm($('#lpf'), tmp.profile, { presets: edit.presets, onChange: refreshEdit });
-    $$('.sw', body).forEach(button => button.onclick = () => {
-      tmp.color = +button.dataset.i; $$('.sw', body).forEach(item => item.classList.toggle('sel', item === button)); refreshEdit();
+    $$('.swatch', body).forEach(button => button.onclick = () => {
+      tmp.color = +button.dataset.i; $$('.swatch', body).forEach(item => item.classList.toggle('sel', item === button)); refreshEdit();
     });
     $('#follow').onclick = event => {
       if (event.target.closest('#to-default')) return go('timer-profile');
@@ -99,8 +102,8 @@ export function initLabels(context, go) {
   }
   function refreshEdit() {
     const tmp = edit.tmp, error = editNameError(), valid = tmp.name.trim() && !error;
-    $('#edit-err').textContent = error;
-    const buttons = $('#edit-btns'); if (!buttons) return;
+    $('#edit-error').textContent = error;
+    const buttons = $('#edit-button-row'); if (!buttons) return;
     if (JSON.stringify(tmp) === edit.saved) { buttons.innerHTML = ''; return; }
     buttons.innerHTML = '<button class="btn fill" id="edit-save">Save</button>';
     const save = $('#edit-save'); save.disabled = !valid; save.onclick = saveEdit;

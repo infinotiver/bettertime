@@ -1,95 +1,103 @@
+/* Buttons */
 .btn {
-    padding: var(--space-4) 18px;
+    padding: var(--space-3) 18px;
     border-radius: var(--radius-xl);
-    border: 1px solid var(--line);
-    color: var(--primary)
+    border: 1px solid var(--border);
+    color: var(--primary);
 }
 
 .btn.fill {
     background: var(--primary);
     border-color: var(--primary);
-    color: var(--on-primary)
+    color: var(--on-primary);
 }
 
 .btn.tonal {
     background: var(--tonal);
     border-color: transparent;
-    color: var(--fg)
+    color: var(--text);
 }
 
 .btn:disabled {
-    opacity: .4;
-    cursor: default
+    opacity: var(--disabled-opacity);
+    cursor: default;
 }
 
-.btns {
+.button-row {
     display: flex;
-    gap: var(--space-4);
-    margin: var(--space-7) 0;
-    flex-wrap: wrap
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-6) 0;
 }
 
 .fab {
     position: fixed;
-    right: var(--space-7);
-    bottom: var(--space-7);
-    box-shadow: 0 4px 14px #0008
+    right: var(--space-6);
+    bottom: var(--space-6);
+    box-shadow: 0 4px 14px #0008;
 }
 
+/* Lists */
 .list {
     list-style: none;
     margin: 0;
-    padding: 0
+    padding: 0;
 }
 
-.lrow,
-.trow {
+.list-row,
+.text-row {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-4);
     padding: 6px var(--space-1);
-    border-bottom: 1px solid var(--line);
-    min-height: 54px
+    border-bottom: 1px solid var(--border);
+    min-height: 54px;
 }
 
-.lrow {
-    cursor: pointer
+.list-row {
+    cursor: pointer;
 }
 
-.lrow.drag {
-    opacity: .4
+.list-row.drag {
+    opacity: var(--disabled-opacity);
 }
 
-.lrow.over {
-    border-top: 2px solid var(--primary)
+.list-row.over {
+    border-top: 2px solid var(--primary);
 }
 
-.lname,
-.trow span {
+.list-name,
+.text-row span {
     flex: 1;
+}
+
+.list-name,
+.text-row span,
+.pill span {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap
+    white-space: nowrap;
 }
 
 .grip {
     cursor: grab;
-    color: var(--mut);
-    display: grid
+    color: var(--text-muted);
+    display: grid;
 }
 
 .grip svg {
     width: 20px;
     height: 20px;
     fill: currentColor;
-    stroke: none
+    stroke: none;
 }
 
 .more svg {
     width: 20px;
-    height: 20px
+    height: 20px;
 }
 
+/* Dialogs: centered on phones, "sheet" sticks to the bottom */
 .overlay {
     position: fixed;
     inset: 0;
@@ -97,81 +105,104 @@
     z-index: 10;
     display: grid;
     place-items: center;
-    padding: var(--space-7)
+    padding: var(--space-6);
 }
 
 .overlay.sheet {
-    align-items: end
+    align-items: end;
 }
 
+.overlay.sheet .card {
+    padding: 12px;
+}
+
+.overlay.sheet .menuitem {
+    padding: var(--space-3) var(--space-5);
+}
 .card {
-    background: var(--card);
+    background: var(--surface);
     border-radius: var(--radius-xl);
     padding: 20px;
     width: 100%;
     max-width: 380px;
     max-height: 85vh;
-    overflow: auto
+    overflow: auto;
 }
 
 .card h3 {
-    margin: 0 0 var(--space-5);
-    font-weight: 500
+    margin: 0 0 var(--space-4);
+    font-weight: 500;
 }
 
 .card p {
-    margin: 0 0 var(--space-3)
+    margin: 0 0 var(--space-2);
 }
 
-.acts {
+.actions {
     display: flex;
     justify-content: flex-end;
-    gap: var(--space-3);
-    margin-top: var(--space-7)
+    gap: var(--space-2);
+    margin-top: var(--space-6);
 }
 
+/* On large windows, open the dialog above the button that triggered it.
+   Needs the "anchored" class and --anchor-x / --anchor-y set by anchorOverlay() */
+@media (min-width: 700px) {
+    .overlay.anchored .card {
+        position: absolute;
+        width: 380px;
+        left: clamp(var(--space-6), calc(var(--anchor-x) - 190px), calc(100% - 380px - var(--space-6)));
+        bottom: calc(100% - var(--anchor-y) + var(--space-2));
+    }
+}
+
+/* Menus and option lists */
 .menuitem,
 .opt {
-    display: block;
     width: 100%;
     text-align: left;
-    padding: var(--space-5) var(--space-6);
-    border-radius: var(--radius-md)
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
 }
 
-.menuitem:hover,
-.opt:hover,
-.opt.sel {
-    background: var(--tonal)
+.menuitem {
+    display: block;
 }
 
 .opt {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
-    cursor: pointer
+    gap: var(--space-4);
+    cursor: pointer;
 }
 
-.pop {
+.menuitem:hover,
+.opt:hover,
+.opt.sel {
+    background: var(--tonal);
+}
+
+.popover {
     position: fixed;
     z-index: 20;
-    background: var(--card);
-    border-radius: 12px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
     padding: 6px;
     min-width: 160px;
-    box-shadow: 0 6px 24px #000c
+    box-shadow: 0 6px 24px #000c;
 }
 
+/* Toast */
 #toast {
     position: fixed;
     left: 50%;
     bottom: 64px;
     transform: translateX(-50%);
     background: #323234;
-    padding: var(--space-4) var(--space-7);
-    border-radius: 12px;
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-lg);
     z-index: 30;
     max-width: 90vw;
     word-break: break-all;
-    font-size: 14px
+    font-size: 14px;
 }

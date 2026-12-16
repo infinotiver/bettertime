@@ -1,126 +1,134 @@
-.pf-top {
+/* Header */
+.profile-header {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-5)
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
 }
 
-.dd {
+.dropdown {
     flex: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-.seg2 {
+/* Segmented control */
+.segmented {
     display: flex;
     background: var(--tonal);
     border-radius: var(--radius-xl);
     padding: 3px;
-    margin-bottom: var(--space-5)
+    margin-bottom: var(--space-4);
 }
 
-.seg2 button {
+.segmented button {
     flex: 1;
-    padding: var(--space-3);
-    border-radius: 17px;
-    color: var(--mut)
+    padding: var(--space-2);
+    border-radius: calc(var(--radius-xl) - 3px);
+    color: var(--text-muted);
 }
 
-.seg2 .on {
+.segmented .on {
     background: var(--primary);
-    color: var(--on-primary)
+    color: var(--on-primary);
 }
 
-.nrow,
+/* Settings rows */
+.number-row,
 .slider,
-.frow {
+.field-row {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--line)
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
 }
 
-.nrow.off,
+.field-row {
+    cursor: pointer;
+}
+
+.number-row.off,
 .slider.off {
-    opacity: .4
+    opacity: var(--disabled-opacity);
 }
 
-.ntitle,
+.row-title,
 .grow {
-    flex: 1
+    flex: 1;
 }
 
-.nbox {
+.number-input {
     width: 76px;
     text-align: center;
-    padding: var(--space-3)
+    padding: var(--space-2);
 }
 
 .budget {
     flex: 1;
     display: flex;
     align-items: center;
-    gap: var(--space-1)
+    gap: var(--space-1);
 }
 
 .slider input {
     width: 140px;
     padding: 0;
-    accent-color: var(--primary)
+    accent-color: var(--primary);
 }
 
 .slider b {
     width: 20px;
-    text-align: right
+    text-align: right;
 }
 
-.chk {
+.divider-vertical {
+    width: 1px;
+    align-self: stretch;
+    background: var(--border);
+}
+
+/* Checkbox */
+.checkbox {
     width: 26px;
     height: 26px;
     border-radius: 6px;
-    border: 2px solid var(--mut);
+    border: 2px solid var(--text-muted);
     display: grid;
     place-items: center;
-    flex: none
+    flex: none;
 }
 
-.chk svg {
+.checkbox svg {
     display: block;
     width: 18px;
     height: 18px;
-    stroke-width: 2;
-    opacity: 0
+    opacity: 0;
 }
 
-.chk.on {
+.checkbox.on {
     background: var(--primary);
-    border-color: var(--primary)
+    border-color: var(--primary);
 }
 
-.chk.on svg {
+.checkbox.on svg {
     opacity: 1;
-    stroke: var(--on-primary)
+    stroke: var(--on-primary);
 }
 
-.chk:disabled {
-    opacity: .4
+.checkbox:disabled {
+    opacity: var(--disabled-opacity);
 }
 
-.vsep {
-    width: 1px;
-    align-self: stretch;
-    background: var(--line)
-}
-
+/* Toggle switch */
 .switch {
     width: 46px;
     height: 26px;
     border-radius: 13px;
     background: var(--tonal);
     position: relative;
-    flex: none
+    flex: none;
 }
 
 .switch::after {
@@ -131,29 +139,26 @@
     width: 20px;
     height: 20px;
     border-radius: var(--radius-round);
-    background: var(--mut);
-    transition: .15s
+    background: var(--text-muted);
+    transition: 0.15s;
 }
 
 .switch.on {
-    background: var(--primary)
+    background: var(--primary);
 }
 
 .switch.on::after {
     left: 23px;
-    background: var(--on-primary)
+    background: var(--on-primary);
 }
 
-.tonal-ic {
+/* Icon tile */
+.icon-tile {
     width: 36px;
     height: 36px;
     border-radius: var(--radius-md);
     background: var(--tonal);
     display: grid;
     place-items: center;
-    color: var(--primary)
-}
-
-.frow {
-    cursor: pointer
+    color: var(--primary);
 }
