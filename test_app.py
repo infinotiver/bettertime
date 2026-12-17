@@ -284,8 +284,8 @@ def test_static_frontend_assets(api):
     icon_code, icon_data, icon_headers = call("/favicon.png")
     assert icon_code == 200 and icon_data.startswith(b"\x89PNG\r\n\x1a\n")
     assert icon_headers.get_content_type() == "image/png"
-    dial-icon = Path(__file__).parent / "assets" / "bettertime.dial-icon"
-    assert dial-icon.read_bytes().startswith(b"\x00\x00\x01\x00")
+    dial_icon = Path(__file__).parent / "assets" / "bettertime.ico"
+    assert dial_icon.read_bytes().startswith(b"\x00\x00\x01\x00")
     icon_data = json.loads(
         re.search(
             r'<script id="icon-data" type="application/json">(.*?)</script>', html
@@ -312,7 +312,7 @@ def test_static_frontend_assets(api):
 
     pending, visited = [entry], set()
     while pending:
-        path = pending.popover()
+        path = pending.pop()
         if path in visited:
             continue
         visited.add(path)

@@ -20,7 +20,7 @@ def open_window(url):
         icon = (
             Path(__file__).resolve().parent
             / "assets"
-            / ("bettertime.dial-icon" if sys.platform == "win32" else "bettertime_r.png")
+            / ("bettertime.ico" if sys.platform == "win32" else "bettertime_r.png")
         )
         webview.start(icon=str(icon) if icon.is_file() else None)
         return True
